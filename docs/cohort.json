@@ -1,0 +1,28 @@
+{
+  "reference": {
+    "predictions": 500,
+    "labels": 500,
+    "coverage": 1.0,
+    "accuracy": 0.786,
+    "brier": 0.1489271691707096
+  },
+  "current": {
+    "predictions": 500,
+    "labels": 333,
+    "coverage": 0.666,
+    "accuracy": 0.13513513513513514,
+    "brier": 0.737512913964903
+  },
+  "js_divergence": {
+    "tenure": 0.004618703526235474,
+    "utilization": 0.34475180804679834,
+    "prediction_score": 0.3243711728010016
+  },
+  "threshold": 0.08,
+  "minimum_samples": 100,
+  "drift_alerts": [
+    "utilization",
+    "prediction_score"
+  ],
+  "status": "evaluated"
+}
