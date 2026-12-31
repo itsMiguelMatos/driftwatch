@@ -45,8 +45,10 @@ class Store:
             ts INTEGER NOT NULL, outcome INTEGER NOT NULL CHECK(outcome IN (0,1)));
         """)
     def close(self):self.db.close()
+    def __enter__(self):return self
+    def __exit__(self, exc_type, exc, tb):self.close()
     def record(self,id,ts,model,score,features):
-        if not id or not model or not isinstance(ts,int) or not 0<=score<=1 or not features or not all(math.isfinite(v) for v in features.values()):
+        if not isinstance(id,str) or not id or not isinstance(model,str) or not model or type(ts) is not int or type(score) not in (int,float) or not 0<=score<=1 or not isinstance(features,dict) or not features or not all(isinstance(k,str) and k and type(v) in (int,float) and math.isfinite(v) for k,v in features.items()):
             raise ValueError("invalid prediction")
         row=(id,ts,model,score,json.dumps(features,sort_keys=True,allow_nan=False))
         with self.db:
@@ -57,7 +59,7 @@ class Store:
             self.db.execute("INSERT INTO predictions VALUES(?,?,?,?,?)",row)
         return True
     def label(self,id,ts,outcome):
-        if not isinstance(ts,int) or outcome not in (0,1):raise ValueError("invalid label")
+        if not isinstance(id,str) or not id or type(ts) is not int or type(outcome) is not int or outcome not in (0,1):raise ValueError("invalid label")
         with self.db:
             pred=self.db.execute("SELECT ts FROM predictions WHERE id=?",(id,)).fetchone()
             if not pred or ts<pred[0]:raise ValueError("label precedes prediction or prediction missing")
@@ -92,7 +94,7 @@ def divergence(reference,current):
 
 def metrics(rows):
     labeled=[r for r in rows if r["label"] is not None]
-    return dict(predictions=len(rows), labels=len(labeled), coverage=len(labeled)/len(rows),
+    return dict(predictions=len(rows), labels=len(labeled), coverage=len(labeled)/len(rows) if rows else 0.0,
                 accuracy=sum((r["score"]>=.5)==r["label"] for r in labeled)/len(labeled) if labeled else None,
                 brier=sum((r["score"]-r["label"])**2 for r in labeled)/len(labeled) if labeled else None)
 
