@@ -8,6 +8,8 @@ Driftwatch is a local machine-learning observability system that separates distr
 
 [Review report](docs/cohort.html) · [Raw metrics](docs/cohort.json) · [Tests](tests/test_core.py)
 
+[Engineering code review](docs/code-review.md) · [Regression tests](tests/test_review_regressions.py)
+
 ## What happens when labels arrive late?
 
 Imagine a classification service whose upstream data changes and whose ground truth is recorded only later. Comparing predictions made today to all labels currently in the database produces an unfair and sometimes misleading result.
