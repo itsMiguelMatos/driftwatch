@@ -52,6 +52,7 @@ class Store:
             raise ValueError("invalid prediction")
         row=(id,ts,model,score,json.dumps(features,sort_keys=True,allow_nan=False))
         with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
             existing=self.db.execute("SELECT * FROM predictions WHERE id=?",(id,)).fetchone()
             if existing is not None:
                 if existing!=row:raise ValueError("conflicting prediction id")
@@ -61,6 +62,7 @@ class Store:
     def label(self,id,ts,outcome):
         if not isinstance(id,str) or not id or type(ts) is not int or type(outcome) is not int or outcome not in (0,1):raise ValueError("invalid label")
         with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
             pred=self.db.execute("SELECT ts FROM predictions WHERE id=?",(id,)).fetchone()
             if not pred or ts<pred[0]:raise ValueError("label precedes prediction or prediction missing")
             row=(id,ts,outcome)
